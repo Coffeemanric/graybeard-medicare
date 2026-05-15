@@ -9,10 +9,15 @@ const router = Router();
 // Generate unique referral code
 const generateRefCode = () => nanoid(8);
 
-// Create new lead
+// Create new lead - Medicare specific
 router.post('/', async (req, res) => {
   try {
-    const { name, email, phone, source, referredBy } = req.body;
+    const { 
+      name, email, phone, 
+      dob, zipCode, medicareClaimNumber,
+      currentInsurance, enrollmentStatus, healthNeeds,
+      source, referredBy 
+    } = req.body;
 
     if (!name || !email) {
       return res.status(400).json({ error: 'Name and email required' });
@@ -25,6 +30,12 @@ router.post('/', async (req, res) => {
       name,
       email,
       phone,
+      dob,
+      zipCode,
+      medicareClaimNumber,
+      currentInsurance,
+      enrollmentStatus: enrollmentStatus || 'not_enrolled',
+      healthNeeds,
       source: source || 'organic',
       referredBy: referredBy || null,
       referralCode,
@@ -33,7 +44,7 @@ router.post('/', async (req, res) => {
 
     const lead = result[0];
 
-    // Queue welcome email (immediate)
+    // Queue welcome email (immediate) - Medicare themed
     const now = new Date();
     await db.insert(emailQueue).values({
       leadId: lead.id,
@@ -42,13 +53,13 @@ router.post('/', async (req, res) => {
       status: 'pending',
     });
 
-    // Queue follow-up emails
+    // Queue Medicare-specific follow-up emails
     const day1 = new Date(now.getTime() + 24 * 60 * 60 * 1000);
     const day3 = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
     const day7 = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
 
     await db.insert(emailQueue).values([
-      { leadId: lead.id, type: 'followup_1', scheduledFor: day1.toISOString(), status: 'pending' },
+      { leadId: lead.id, type: 'medicare_intro', scheduledFor: day1.toISOString(), status: 'pending' },
       { leadId: lead.id, type: 'followup_3', scheduledFor: day3.toISOString(), status: 'pending' },
       { leadId: lead.id, type: 'followup_7', scheduledFor: day7.toISOString(), status: 'pending' },
     ]);
@@ -86,9 +97,9 @@ router.get('/ref/:code', async (req, res) => {
 // Update lead status
 router.patch('/:id', async (req, res) => {
   try {
-    const { status } = req.body;
+    const { status, notes } = req.body;
     const [updated] = await db.update(leads)
-      .set({ status, updatedAt: new Date().toISOString() })
+      .set({ status, notes, updatedAt: new Date().toISOString() })
       .where(eq(leads.id, parseInt(req.params.id)))
       .returning();
     res.json(updated);

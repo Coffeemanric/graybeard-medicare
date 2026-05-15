@@ -1,15 +1,17 @@
-# Lead Generation System - Deployment Guide
+# Graybeard Insurance - Medicare Lead Generation System
+
+White-labeled lead capture system for Medicare leads.
 
 ## Quick Deploy (Render.com)
 
 ### 1. Push to GitHub
 ```bash
-cd /root/.openclaw/workspace/lead-gen-system
+cd /home/openclaw/.openclaw/workspace/graybeard-medicare
 git init
 git add .
-git commit -m "Initial commit"
+git commit -m "Initial commit - Graybeard Medicare"
 # Create repo on GitHub, then:
-git remote add origin https://github.com/YOUR_USERNAME/lead-gen-system.git
+git remote add origin https://github.com/YOUR_USERNAME/graybeard-medicare.git
 git push -u origin main
 ```
 
@@ -28,43 +30,46 @@ git push -u origin main
    - Vite dev command: `npm run dev`
    - Output directory: `dist`
 
-## Alternative: VPS Deployment
-
-### DigitalOcean/Render (Docker)
-```bash
-# Clone on server
-git clone https://github.com/YOUR_USERNAME/lead-gen-system.git
-cd lead-gen-system
-
-# Run with docker-compose
-docker-compose up -d
-```
-
 ## Environment Variables
 | Variable | Description | Default |
 |----------|-------------|---------|
 | PORT | Server port | 3001 |
-| DATABASE_URL | SQLite file | leadgen.db |
+| DATABASE_URL | SQLite file | graybeard.db |
 
-## Telegram Bot Setup
+## Lead Fields (Medicare-Specific)
+- Name, Email, Phone
+- Date of Birth (for eligibility)
+- ZIP Code (state-specific plans)
+- Medicare Claim Number
+- Current Insurance Status
+- Enrollment Status (turning 65, already enrolled, etc.)
+- Health Needs (free text)
+
+## Pipeline Stages
+| Stage | Description |
+|-------|-------------|
+| NEW | Lead captured |
+| CONTACTED | Initial outreach done |
+| INTERESTED | Wants to discuss options |
+| QUALIFIED | Confirmed eligibility |
+| QUOTE_SENT | Options presented |
+| ENROLLED | Successfully enrolled |
+| LOST | Not interested |
+
+## Automated Sequences
+- **Welcome** - Immediate confirmation
+- **Medicare Intro** - Day 1 - Educational content
+- **Follow-up 3** - Day 3 - Address objections
+- **Follow-up 7** - Day 7 - Final call to action
+
+## Telegram Notifications
 1. Message @BotFather on Telegram
 2. Create new bot → get token
-3. Add to OpenClaw config:
-```json
-{
-  "channels": {
-    "telegram": {
-      "enabled": true,
-      "botToken": "YOUR_BOT_TOKEN",
-      "dmPolicy": "open"
-    }
-  }
-}
-```
+3. Add to OpenClaw config for lead alerts
 
-## Cron Jobs (Pre-configured)
-- `weekly-opportunity-meeting` - Tuesdays 6:30 PM CT
-- `weekly-training-session` - Thursdays 6:30 PM CT
+## Cron Jobs
+- `daily-lead-review` - Daily at 9 AM
+- `weekly-enrollment-webinar` - Thursdays 2 PM
 
 ## Local Development
 ```bash
